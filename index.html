@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VectoInsight - EDA Exploration Lab</title>
+    <!-- Tailwind CSS for Premium Layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=300;400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; transition: background-color 0.3s, color 0.3s; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col justify-between dark:bg-slate-950 dark:text-slate-100 light:bg-slate-50 light:text-slate-900 transition-colors duration-300">
+
+    <!-- Navbar Header -->
+    <header class="bg-white/80 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800 px-6 py-4 flex justify-between items-center shadow-sm backdrop-blur-md sticky top-0 z-50">
+        <div class="flex items-center gap-3">
+            <div class="bg-gradient-to-tr from-indigo-600 to-purple-600 text-white p-2.5 rounded-xl shadow-lg shadow-indigo-500/20">
+                <i data-lucide="binary" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-400 dark:to-purple-400 bg-clip-text text-transparent">VectoInsight</h1>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400 font-medium tracking-wider uppercase">CodeAlpha Task 2 EDA Node</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-4">
+            <span class="text-xs bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-semibold px-3 py-1 rounded-full flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-ping"></span> Structural Core: Online
+            </span>
+            <button id="theme-toggle" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+                <i data-lucide="moon" id="theme-icon" class="w-5 h-5 text-indigo-600 dark:text-amber-400"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main EDA Workspace Dashboard -->
+    <main class="max-w-7xl w-full mx-auto p-4 md:p-8 flex-grow grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- SIDE PANEL: INGESTION & HYPOTHESIS CRITERIA -->
+        <div class="lg:col-span-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-col justify-between shadow-md">
+            <div class="space-y-5">
+                <div class="flex items-center gap-2 mb-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                    <i data-lucide="help-circle" class="w-5 h-5 text-indigo-600"></i>
+                    <h2 class="text-lg font-bold">1. Meaningful Questions</h2>
+                </div>
+
+                <!-- Pre-Analysis Formulation -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Target Analytical Query</label>
+                    <select id="eda-question" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl p-3 outline-none text-sm font-medium focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-slate-100">
+                        <option value="q1">What are the primary anomalies and structural leaks in customer signups?</option>
+                        <option value="q2">Is there a linear trend correlation between Q3 ad-spend metrics and revenue returns?</option>
+                        <option value="q3">What structural data quality issues are impacting the statistical mean?</option>
+                    </select>
+                </div>
+
+                <!-- Dataset Matrix Anchor -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Select Target Matrix Frame</label>
+                    <select id="eda-dataset" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl p-3 outline-none text-sm font-medium focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-slate-100">
+                        <option value="user_logs">E-Commerce User Acquisition Logs.csv</option>
+                        <option value="financials">Quarterly Financial Performance.json</option>
+                    </select>
+                </div>
+
+                <!-- Testing Assumptions Matrix -->
+                <div class="bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/50 rounded-xl p-4">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block mb-1">Statistical Hypothesis Mode</span>
+                    <p id="hypothesis-text" class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
+                        H₀: The variables distribution exhibits uniform structural parameters without outliers.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Execution Control Button -->
+            <div class="mt-8 pt-4 border-t border-slate-100 dark:border-slate-800">
+                <button id="run-eda-btn" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-500/20 transition-all duration-200 flex items-center justify-center gap-2">
+                    <i data-lucide="play" class="w-4 h-4 fill-current"></i> Compile Profile Analysis
+                </button>
+            </div>
+        </div>
+
+        <!-- ANALYSIS OUTPUT MATRIX PANEL (RIGHT LAYER) -->
+        <div class="lg:col-span-2 space-y-6">
+            
+            <!-- METADATA PROFILE BLOCK -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-md">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="layers" class="w-5 h-5 text-indigo-500"></i>
+                        <h2 class="text-lg font-bold">2. Data Structure & Variable Map</h2>
+                    </div>
+                    <span class="text-[10px] font-mono bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded text-slate-500">df.info() Simulation</span>
+                </div>
+
+                <!-- Interactive Schema Table View -->
+                <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-slate-500 font-bold">
+                                <th class="p-3">Variable Name</th>
+                                <th class="p-3">Data Type</th>
+                                <th class="p-3">Null Count</th>
+                                <th class="p-3">Structural Index Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="schema-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 font-medium">
+                            <!-- Injected Dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ANOMALIES AND LOG TRENDS ARCHITECTURE BLOCK -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- PATTERNS AND TRENDS BOX -->
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-md flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 mb-3">
+                            <i data-lucide="trending-up" class="w-4 h-4 text-emerald-500"></i>
+                            <h3 class="font-bold text-sm">3. Identified Trends & Patterns</h3>
+                        </div>
+                        <p id="trends-box" class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
+                            Compiling operational database vectors to spot linear skew directions...
+                        </p>
+                    </div>
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold pt-4 mt-2 border-t border-slate-50 dark:border-slate-800">Status: Parsed Mapping</div>
+                </div>
+
+                <!-- ISSUES AND ANOMALIES DATA QUALITY BOX -->
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-md flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 mb-3">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-500"></i>
+                            <h3 class="font-bold text-sm">4. Data Issues & Anomalies</h3>
+                        </div>
+                        <p id="issues-box" class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
+                            Scanning arrays for unexpected zero instances or standard missing structures...
+                        </p>
+                    </div>
+                    <div class="text-[10px] uppercase tracking-wider text-rose-400 dark:text-rose-500 font-bold pt-4 mt-2 border-t border-slate-50 dark:border-slate-800">Action Required: Data Cleaning</div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer Branding Core Element -->
+    <footer class="text-center py-4 text-xs text-slate-500 font-medium border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+        VectoInsight Simulation Lab • Developed for CodeAlpha Core Evaluations
+    </footer>
+
+    <!-- Processing Script Functional Architecture Loop -->
+    <script>
+        lucide.createIcons();
+
+        // Object Elements Injection Map
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const runEdaBtn = document.getElementById('run-eda-btn');
+        const edaQuestion = document.getElementById('eda-question');
+        const edaDataset = document.getElementById('eda-dataset');
+        const hypothesisText = document.getElementById('hypothesis-text');
+        
+        const schemaTbody = document.getElementById('schema-tbody');
+        const trendsBox = document.getElementById('trends-box');
+        const issuesBox = document.getElementById('issues-box');
+
+        // Structured EDA Metadata Repository Matrix
+        const edaMatrixData = {
+            'user_logs': {
+                hypothesis: 'H₀: System signups follow normal Gaussian parameters without seasonal distribution spikes.',
+                schema: [
+                    { name: 'user_id', type: 'int64', nulls: '0 / 12,500', status: 'Primary Key Index' },
+                    { name: 'session_duration', type: 'float64', nulls: '412 / 12,500', status: 'Requires Imputation' },
+                    { name: 'signup_source', type: 'object (string)', nulls: '0 / 12,500', status: 'Categorical Feature' },
+                    { name: 'conversion_flag', type: 'int64 (binary)', nulls: '0 / 12,500', status: 'Target Parameter Label' }
+                ],
+                trends: 'Strong non-linear correlation verified between extended session durations and high success ratios on conversion flags. Mobile traffic paths create peak patterns during weekend timelines.',
+                issues: 'Detected 412 missing instances inside session_duration parameters. High variance outliers spotted in user session values ($>5\sigma$ deviation levels).'
+            },
+            'financials': {
+                hypothesis: 'H₀: Marketing ad-spend parameters exhibit complete variance dependency relative to final revenue outputs.',
+                schema: [
+                    { name: 'fiscal_month', type: 'object (string)', nulls: '0 / 36', status: 'Temporal Axis Key' },
+                    { name: 'ad_spend_usd', type: 'float64', nulls: '0 / 36', status: 'Continuous Variable' },
+                    { name: 'organic_traffic', type: 'int64', nulls: '3 / 36', status: 'Unindexed Raw Metric' },
+                    { name: 'net_revenue_usd', type: 'float64', nulls: '0 / 36', status: 'Target Value Output' }
+                ],
+                trends: 'Pearson correlation matrix calculations indicate strong positive linear dependency ($r = 0.892$) between targeted ad spending vectors and overall financial growth projections.',
+                issues: '3 null value entry points detected inside organic_traffic indicators. December data rows indicate massive scaling distortion factors due to end-of-year seasonal parameters.'
+            }
+        };
+
+        // UI Event Listener Question Routing System Updates
+        edaQuestion.addEventListener('change', () => {
+            if(edaQuestion.value === 'q2') {
+                edaDataset.value = 'financials';
+            } else {
+                edaDataset.value = 'user_logs';
+            }
+            executeEDAPipeline();
+        });
+
+        edaDataset.addEventListener('change', () => {
+            executeEDAPipeline();
+        });
+
+        // Main Core Functional Evaluation Profiler Loop
+        function executeEDAPipeline() {
+            const activeSetKey = edaDataset.value;
+            const targetData = edaMatrixData[activeSetKey];
+
+            // Sync Context Strings
+            hypothesisText.innerText = targetData.hypothesis;
+            trendsBox.innerText = targetData.trends;
+            issuesBox.innerText = targetData.issues;
+
+            // Clear historical row schemas structures
+            schemaTbody.innerHTML = '';
+
+            // Inject fresh variables structures
+            targetData.schema.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/80 dark:hover:bg-slate-800/40 text-slate-700 dark:text-slate-300 transition";
+                tr.innerHTML = `
+                    <td class="p-3 font-mono font-bold text-indigo-600 dark:text-indigo-400">${item.name}</td>
+                    <td class="p-3 font-mono text-xs">${item.type}</td>
+                    <td class="p-3 text-slate-500">${item.nulls}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200/40 dark:border-slate-700/50">${item.status}</span></td>
+                `;
+                schemaTbody.appendChild(tr);
+            });
+        }
+
+        // Action Trigger Compiler Automation Mock Layer
+        runEdaBtn.addEventListener('click', () => {
+            runEdaBtn.disabled = true;
+            runEdaBtn.innerHTML = `<svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Generating Structural Summary...`;
+            
+            setTimeout(() => {
+                executeEDAPipeline();
+                runEdaBtn.disabled = false;
+                runEdaBtn.innerHTML = `<i data-lucide="play" class="w-4 h-4 fill-current"></i> Compile Profile Analysis`;
+                lucide.createIcons();
+            }, 750);
+        });
+
+        // Interface Theme Mode Switch Controller
+        themeToggle.addEventListener('click', () => {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.add('light');
+                themeIcon.setAttribute('data-lucide', 'moon');
+                themeIcon.className = "w-5 h-5 text-indigo-600";
+            } else {
+                document.documentElement.classList.remove('light');
+                document.documentElement.classList.add('dark');
+                themeIcon.setAttribute('data-lucide', 'sun');
+                themeIcon.className = "w-5 h-5 text-amber-400";
+            }
+            lucide.createIcons();
+        });
+
+        // Initialize view states execution
+        window.onload = () => {
+            executeEDAPipeline();
+        };
+    </script>
+</body>
+</html>
